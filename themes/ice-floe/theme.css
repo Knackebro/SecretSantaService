@@ -1,0 +1,503 @@
+/* Secret Santa — "Ice Floe": pale polar sky, ice-block cards, and a colony of
+   pixel penguins on the shelf at the bottom, one of them out for a waddle.
+   Cosmetic only. Every selector app.js or index.html relies on is kept. */
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../fonts/press-start-2p.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DotGothic16";
+  src: url("../fonts/dotgothic16.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --px: 4px;
+
+  --sky-0: #eaf8fe;
+  --sky-1: #d6f0fb;
+  --sky-2: #c1e7f7;
+  --sky-3: #a9dcf1;
+
+  --ice: #f5fcff;
+  --ice-hi: #ffffff;
+  --ice-lo: #a9dbf0;
+  --ink: #123a5c;
+  --muted: #3f6688;
+  --line: #123a5c;
+
+  --sea: #1f5f99;
+  --sea-hi: #4a8fd0;
+  --sea-lo: #0f3558;
+  --beak: #f28c28;
+  --beak-hi: #ffb15e;
+  --beak-lo: #b85c0e;
+  --penguin: #14213d;
+  --alert: #b3261e;
+
+  --display: "Press Start 2P", "DotGothic16", ui-monospace, monospace;
+  --body: "DotGothic16", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* app.js shows and hides views with the hidden attribute; nothing below may
+   override it. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--sky-3);
+  scrollbar-color: var(--sea) var(--sky-1);
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  margin: 0;
+  padding: 3rem 1rem 10rem;
+  color: var(--ink);
+  font: 17px/1.6 var(--body);
+  background: linear-gradient(
+    to bottom,
+    var(--sky-0) 0 25%,
+    var(--sky-1) 25% 50%,
+    var(--sky-2) 50% 75%,
+    var(--sky-3) 75% 100%
+  ) fixed;
+}
+
+/* Ice crystals hanging in the air. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: url("./assets/crystals.svg") 0 0 / 160px 160px repeat;
+  opacity: 0.9;
+}
+
+/* The ice shelf and the penguins who stand on it. */
+body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100px;
+  pointer-events: none;
+  background:
+    url("./assets/penguin.svg") 6% calc(100% - 44px) / 48px 52px no-repeat,
+    url("./assets/penguin.svg") calc(6% + 40px) calc(100% - 44px) / 36px 39px no-repeat,
+    url("./assets/penguin.svg") 64% calc(100% - 44px) / 48px 52px no-repeat,
+    url("./assets/penguin.svg") 93% calc(100% - 44px) / 36px 39px no-repeat,
+    url("./assets/shelf.svg") 0 100% / 128px 48px repeat-x;
+}
+
+/* One penguin waddling the length of the shelf. */
+html::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  bottom: 44px;
+  width: 48px;
+  height: 52px;
+  pointer-events: none;
+  background: url("./assets/penguin.svg") 0 0 / 100% 100% no-repeat;
+  transform-origin: 50% 100%;
+  animation:
+    waddle-across 40s steps(200) infinite,
+    waddle 0.5s steps(2) infinite;
+}
+
+@keyframes waddle-across {
+  from {
+    translate: -60px 0;
+  }
+  to {
+    translate: calc(100vw + 60px) 0;
+  }
+}
+
+@keyframes waddle {
+  from {
+    rotate: -8deg;
+  }
+  to {
+    rotate: 8deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html::after {
+    animation: none;
+    translate: 38vw 0;
+  }
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+::selection {
+  background: var(--beak);
+  color: var(--penguin);
+}
+
+/* ---------- Type ---------- */
+
+h1 {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin: 0 0 2rem;
+  font: 400 clamp(1.3rem, 5.2vw, 2rem) / 1.25 var(--display);
+  color: var(--ink);
+  text-shadow: var(--px) var(--px) 0 var(--ice-hi);
+}
+
+h1::before {
+  content: "";
+  flex: none;
+  width: 48px;
+  height: 60px;
+  background: url("./assets/santa-penguin.svg") center / contain no-repeat;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font: 400 0.9rem/1.4 var(--display);
+  color: var(--sea);
+}
+
+h3 {
+  margin: 1.25rem 0 0.5rem;
+  font: 400 0.6rem/1.5 var(--display);
+  color: var(--muted);
+}
+
+/* ---------- Cards: blocks of ice ---------- */
+
+.card {
+  position: relative;
+  margin: 0 var(--px) calc(1.75rem + var(--px));
+  padding: 1.5rem 1.4rem 1.4rem;
+  background: var(--ice);
+  color: var(--ink);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset var(--px) var(--px) 0 var(--ice-hi),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--ice-lo),
+    var(--px) calc(var(--px) * 2) 0 rgb(18 58 92 / 0.3);
+}
+
+/* A glint in the top corner, the way ice catches light. */
+.card::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 24px;
+  width: var(--px);
+  height: var(--px);
+  background: var(--ice-lo);
+  box-shadow:
+    var(--px) calc(var(--px) * -1) 0 var(--ice-lo),
+    calc(var(--px) * 2) calc(var(--px) * -2) 0 var(--ice-lo),
+    calc(var(--px) * -3) var(--px) 0 var(--ice-lo),
+    calc(var(--px) * -2) 0 0 var(--ice-lo);
+}
+
+/* ---------- Form controls ---------- */
+
+label {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  font: 400 0.95rem/1.3 var(--body);
+  color: var(--ink);
+}
+
+select,
+input,
+textarea {
+  width: calc(100% - var(--px) * 2);
+  margin: 0 var(--px);
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--body);
+  caret-color: var(--beak-lo);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset var(--px) var(--px) 0 var(--sky-1);
+}
+
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background: #fff url("./assets/select-arrow.svg") right 0.85rem center / 21px 12px no-repeat;
+  cursor: pointer;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+::placeholder {
+  color: #6487a6;
+  opacity: 1;
+}
+
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--sea),
+    0 var(--px) 0 var(--sea),
+    calc(var(--px) * -1) 0 0 var(--sea),
+    var(--px) 0 0 var(--sea),
+    0 0 0 calc(var(--px) * 2) var(--beak);
+}
+
+/* ---------- Buttons: deep water, and a beak-orange one for redraw ---------- */
+
+button {
+  margin: 1.25rem var(--px) var(--px);
+  padding: 0.75rem 1.15rem 0.8rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--sea);
+  color: #fff;
+  font: 400 0.7rem/1.2 var(--display);
+  cursor: pointer;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset var(--px) var(--px) 0 var(--sea-hi),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--sea-lo);
+  transition: transform 60ms steps(1);
+}
+
+button:hover:not(:disabled) {
+  background: var(--sea-hi);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset var(--px) var(--px) 0 #8cc4f0,
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--sea);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(var(--px));
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset var(--px) var(--px) 0 var(--sea-lo);
+}
+
+button:focus-visible {
+  outline: var(--px) dashed var(--beak-lo);
+  outline-offset: calc(var(--px) * 2);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button.danger {
+  background: var(--beak);
+  color: var(--penguin);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset var(--px) var(--px) 0 var(--beak-hi),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--beak-lo);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--beak-hi);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset var(--px) var(--px) 0 #ffd3a3,
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--beak);
+}
+
+button.plain,
+button.plain:hover:not(:disabled),
+button.plain:active:not(:disabled) {
+  margin-left: 0;
+  padding: 0.4rem 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: var(--ink);
+  font-size: 0.6rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+button.plain:hover:not(:disabled) {
+  color: var(--sea);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Content ---------- */
+
+/* The giftee's wishlist, as typed. pre keeps their line breaks without
+   letting their text become markup. */
+pre {
+  margin: 0 var(--px);
+  padding: 0.8rem 1rem;
+  background: var(--sky-0);
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 400 1rem/1.6 var(--body);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--ice-lo),
+    0 var(--px) 0 var(--ice-lo),
+    calc(var(--px) * -1) 0 0 var(--ice-lo),
+    var(--px) 0 0 var(--ice-lo);
+}
+
+#giftee {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+code {
+  font: 0.95em ui-monospace, monospace;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+#greeting {
+  margin: -1rem 0 1.5rem;
+}
+
+.status {
+  margin-top: 1rem;
+  color: var(--sea);
+  font: 400 0.6rem/1.5 var(--display);
+}
+
+.status.bad,
+.error {
+  color: var(--alert);
+}
+
+main > .error {
+  padding: 0.6rem 0.8rem;
+  background: var(--ice);
+  box-shadow: 0 0 0 var(--px) var(--alert);
+}
+
+.error {
+  font: 400 0.95rem/1.5 var(--body);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  body {
+    padding-top: 2rem;
+    font-size: 16px;
+  }
+
+  .card {
+    padding: 1.25rem 1.1rem;
+  }
+}
+
+/* Anonymous gift suggestions: one box each, so two ideas never read as one
+   paragraph. No author line and no date, because the page is not given
+   either. */
+.suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions li {
+  margin-left: var(--px);
+  margin-right: var(--px);
+  padding: 0.75rem 1rem;
+  background: var(--sky-0);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--ice-lo),
+    0 var(--px) 0 var(--ice-lo),
+    calc(var(--px) * -1) 0 0 var(--ice-lo),
+    var(--px) 0 0 var(--ice-lo);
+  margin-bottom: calc(var(--px) * 3);
+  color: var(--ink);
+}
+
+.suggestions li:last-child {
+  margin-bottom: 0;
+}
+
+.suggestions p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.suggestions a {
+  display: inline-block;
+  margin-top: 0.4rem;
+  color: var(--sea);
+  font-size: 0.9em;
+  font-weight: 700;
+  word-break: break-all;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}

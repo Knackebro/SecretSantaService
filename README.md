@@ -36,7 +36,8 @@ deliberately looking. That last part is discipline, not engineering.
 ```
 index.html     sign-in, participant views, suggest-a-gift card, admin card
 app.js         auth, load assignment, save wishlist, suggest a gift, change password, call run_draw
-styles.css
+themes/        the look: themes.js picks one theme folder at random per load;
+               to add one, make a folder with a theme.css and list it there
 config.js      Supabase project URL + anon key, and the list of names
 db/schema.sql  tables, RLS policies, column grants, run_draw, draw_done
 db/seed.sql    links the auth users to participant rows, sets the admin

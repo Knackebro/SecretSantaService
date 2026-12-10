@@ -1,0 +1,444 @@
+/* Secret Santa — "Wrapping Paper": the page is printed gift wrap and every
+   card is a wrapped present with a gold ribbon. Cosmetic only. Every selector
+   app.js or index.html relies on is kept. */
+
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../fonts/pixelify-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --px: 4px;
+
+  --wrap: #b3182f;
+  --wrap-deep: #7d0f20;
+
+  --tag: #fbf3e4;
+  --tag-shade: #ead9bb;
+  --ink: #2a1215;
+  --muted: #6e4a45;
+
+  --gold: #e8b23a;
+  --gold-hi: #ffe08a;
+  --gold-lo: #9a6a12;
+  --fir: #0f5a35;
+  --fir-hi: #1d8a50;
+  --fir-lo: #083a22;
+  --berry: #c8243a;
+
+  --font: "Pixelify Sans", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* app.js shows and hides views with the hidden attribute; nothing below may
+   override it. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--wrap);
+  scrollbar-color: var(--gold) var(--wrap-deep);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 2.5rem 1rem 4rem;
+  color: var(--tag);
+  font: 400 18px/1.5 var(--font);
+  background:
+    url("./assets/paper.svg") 0 0 / 128px 128px repeat,
+    var(--wrap);
+  image-rendering: pixelated;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+::selection {
+  background: var(--gold-hi);
+  color: var(--ink);
+}
+
+/* ---------- Type ---------- */
+
+/* The title is a gift tag tied to the page. */
+h1 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 2.25rem;
+  padding: 0.7rem 1.4rem 0.8rem 1rem;
+  background: var(--tag);
+  color: var(--fir);
+  font: 700 clamp(1.7rem, 7vw, 2.5rem) / 1 var(--font);
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--ink),
+    0 var(--px) 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink),
+    var(--px) 0 0 var(--ink),
+    calc(var(--px) * 2) calc(var(--px) * 3) 0 var(--wrap-deep);
+}
+
+h1::before {
+  content: "";
+  flex: none;
+  width: 33px;
+  height: 27px;
+  background: url("./assets/present.svg") center / contain no-repeat;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font: 700 1.35rem/1.2 var(--font);
+  color: var(--fir);
+}
+
+h3 {
+  margin: 1rem 0 0.4rem;
+  font: 700 1rem/1.3 var(--font);
+  color: var(--muted);
+}
+
+/* ---------- Cards: wrapped presents ---------- */
+
+.card {
+  position: relative;
+  margin: 0 var(--px) calc(2.5rem + var(--px));
+  padding: 2.5rem 1.4rem 1.4rem;
+  color: var(--ink);
+  /* A gold ribbon across the top of the box, then plain card. */
+  background:
+    linear-gradient(var(--gold-lo), var(--gold-lo)) 0 12px / 100% var(--px) no-repeat,
+    linear-gradient(var(--gold-hi), var(--gold-hi)) 0 0 / 100% var(--px) no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 100% 16px no-repeat,
+    var(--tag);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--ink),
+    0 var(--px) 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink),
+    var(--px) 0 0 var(--ink),
+    inset 0 calc(var(--px) * -1) 0 var(--tag-shade),
+    calc(var(--px) * 2) calc(var(--px) * 3) 0 var(--wrap-deep);
+}
+
+/* The bow, tied where the ribbon crosses. */
+.card::before {
+  content: "";
+  position: absolute;
+  top: -22px;
+  right: 1.5rem;
+  width: 78px;
+  height: 54px;
+  background: url("./assets/bow.svg") center / contain no-repeat;
+  filter: drop-shadow(var(--px) var(--px) 0 rgb(42 18 21 / 0.35));
+  transform-origin: 50% 60%;
+  pointer-events: none;
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  animation: jiggle 0.4s steps(2) 2;
+}
+
+@keyframes jiggle {
+  0% {
+    transform: rotate(-8deg);
+  }
+  100% {
+    transform: rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover::before,
+  .card:focus-within::before {
+    animation: none;
+  }
+}
+
+/* ---------- Form controls ---------- */
+
+label {
+  display: block;
+  margin: 0.9rem 0 0.3rem;
+  font: 700 0.95rem/1.3 var(--font);
+  color: var(--ink);
+}
+
+select,
+input,
+textarea {
+  width: calc(100% - var(--px) * 2);
+  margin: 0 var(--px);
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 1.05rem/1.45 var(--font);
+  caret-color: var(--berry);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--ink),
+    0 var(--px) 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink),
+    var(--px) 0 0 var(--ink),
+    inset var(--px) var(--px) 0 var(--tag-shade);
+}
+
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background: #fff url("./assets/select-arrow.svg") right 0.85rem center / 21px 12px no-repeat;
+  cursor: pointer;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+::placeholder {
+  color: #8a6a64;
+  opacity: 1;
+}
+
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--fir),
+    0 var(--px) 0 var(--fir),
+    calc(var(--px) * -1) 0 0 var(--fir),
+    var(--px) 0 0 var(--fir),
+    0 0 0 calc(var(--px) * 2) var(--gold);
+}
+
+/* ---------- Buttons: gold foil with a bevel ---------- */
+
+button {
+  margin: 1.2rem var(--px) var(--px);
+  padding: 0.6rem 1.25rem 0.7rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--fir);
+  color: var(--tag);
+  font: 700 1.05rem/1 var(--font);
+  cursor: pointer;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--ink),
+    0 var(--px) 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink),
+    var(--px) 0 0 var(--ink),
+    inset var(--px) var(--px) 0 var(--fir-hi),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--fir-lo);
+  transition: transform 60ms steps(1);
+}
+
+button:hover:not(:disabled) {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--ink),
+    0 var(--px) 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink),
+    var(--px) 0 0 var(--ink),
+    inset var(--px) var(--px) 0 var(--gold-hi),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--gold-lo);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(var(--px));
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--ink),
+    0 var(--px) 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink),
+    var(--px) 0 0 var(--ink),
+    inset var(--px) var(--px) 0 var(--gold-lo);
+}
+
+button:focus-visible {
+  outline: var(--px) dashed var(--gold);
+  outline-offset: calc(var(--px) * 2);
+}
+
+.card button:focus-visible {
+  outline-color: var(--berry);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button.danger {
+  background: var(--berry);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--ink),
+    0 var(--px) 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink),
+    var(--px) 0 0 var(--ink),
+    inset var(--px) var(--px) 0 #ef5a6d,
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--wrap-deep);
+}
+
+button.plain,
+button.plain:hover:not(:disabled),
+button.plain:active:not(:disabled) {
+  margin-left: 0;
+  padding: 0.3rem 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: var(--tag);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+button.plain:hover:not(:disabled) {
+  color: var(--gold-hi);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Content ---------- */
+
+/* The giftee's wishlist, as typed. pre keeps their line breaks without
+   letting their text become markup. */
+pre {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  background: #fff;
+  border: 2px dashed var(--tag-shade);
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 400 1.05rem/1.5 var(--font);
+}
+
+#giftee {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.35;
+}
+
+code {
+  font: 0.95em ui-monospace, monospace;
+}
+
+.muted {
+  color: var(--tag);
+  font-size: 0.95rem;
+}
+
+.card .muted {
+  color: var(--muted);
+}
+
+#greeting {
+  margin: -1rem 0 1.75rem;
+}
+
+.status {
+  margin-top: 1rem;
+  color: var(--fir);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.status.bad,
+.error {
+  color: var(--berry);
+}
+
+main > .error {
+  padding: 0.6rem 0.8rem;
+  background: var(--tag);
+  box-shadow: 0 0 0 var(--px) var(--ink);
+}
+
+.error {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  body {
+    font-size: 17px;
+  }
+
+  .card {
+    padding: 2.4rem 1.1rem 1.2rem;
+  }
+
+  .card::before {
+    right: 0.75rem;
+    width: 64px;
+    height: 44px;
+  }
+}
+
+/* Anonymous gift suggestions: one box each, so two ideas never read as one
+   paragraph. No author line and no date, because the page is not given
+   either. */
+.suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions li {
+  padding: 0.7rem 1rem;
+  background: #fff;
+  border: 2px dashed var(--tag-shade);
+  margin-bottom: 0.6rem;
+  color: var(--ink);
+}
+
+.suggestions li:last-child {
+  margin-bottom: 0;
+}
+
+.suggestions p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.suggestions a {
+  display: inline-block;
+  margin-top: 0.4rem;
+  color: var(--fir);
+  font-size: 0.9em;
+  font-weight: 700;
+  word-break: break-all;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}

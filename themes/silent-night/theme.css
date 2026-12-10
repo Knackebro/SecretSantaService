@@ -1,0 +1,511 @@
+/* Secret Santa — "Silent Night": a pixel-art snowfall over a pine ridge.
+   Cosmetic only. Every selector app.js or index.html relies on is kept. */
+
+@font-face {
+  font-family: "Silkscreen";
+  src: url("../fonts/silkscreen-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Silkscreen";
+  src: url("../fonts/silkscreen-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../fonts/pixelify-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --px: 4px;
+
+  --night-0: #070d24;
+  --night-1: #0b1533;
+  --night-2: #101d44;
+  --night-3: #162657;
+
+  --snow: #f3f6ff;
+  --snow-shade: #c9d4f0;
+  --ink: #13204a;
+  --muted: #4a5785;
+  --line: #13204a;
+
+  --pine: #1c7a45;
+  --pine-hi: #3fae68;
+  --pine-lo: #0e4a29;
+  --berry: #c42a3a;
+  --berry-hi: #ec5363;
+  --berry-lo: #7d1421;
+  --gold: #ffd23f;
+
+  --display: "Silkscreen", "Pixelify Sans", ui-monospace, monospace;
+  --body: "Pixelify Sans", system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* app.js shows and hides views with the hidden attribute; nothing below may
+   override it. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--night-0);
+  scrollbar-color: var(--snow-shade) var(--night-1);
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  margin: 0;
+  padding: 3rem 1rem 12rem;
+  color: var(--snow);
+  font: 18px/1.5 var(--body);
+  /* Sky in hard bands, the way an 8-bit palette would draw a gradient. */
+  background: linear-gradient(
+    to bottom,
+    var(--night-0) 0 22%,
+    var(--night-1) 22% 44%,
+    var(--night-2) 44% 68%,
+    var(--night-3) 68% 100%
+  ) fixed;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* Two layers of snow that fall in whole-pixel steps. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  image-rendering: pixelated;
+}
+
+body::before {
+  background:
+    url("./assets/snow-near.svg") 0 0 / 192px 192px repeat,
+    url("./assets/snow-far.svg") 40px 20px / 144px 144px repeat;
+  animation: snowfall 24s steps(96) infinite;
+}
+
+/* Pine ridge along the bottom of the window. */
+body::after {
+  top: auto;
+  height: 104px;
+  background: url("./assets/treeline.svg") 0 100% / 160px 104px repeat-x;
+}
+
+@keyframes snowfall {
+  to {
+    background-position: 0 192px, 40px 164px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* ---------- Type ---------- */
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 2rem;
+  font: 700 clamp(1.6rem, 6vw, 2.4rem) / 1.1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--snow);
+  text-shadow: var(--px) var(--px) 0 var(--berry-lo);
+}
+
+h1::before {
+  content: "";
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: url("./assets/star.svg") center / contain no-repeat;
+  image-rendering: pixelated;
+  animation: twinkle 1.6s steps(1) infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  h1::before {
+    animation: none;
+  }
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font: 700 1.05rem/1.2 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--berry);
+}
+
+h3 {
+  margin: 1.25rem 0 0.5rem;
+  font: 400 0.8rem/1.3 var(--display);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Cards: snow-white dialog windows ---------- */
+
+.card {
+  position: relative;
+  margin: 0 var(--px) calc(1.75rem + var(--px));
+  padding: 1.5rem 1.4rem 1.4rem;
+  background: var(--snow);
+  color: var(--ink);
+  /* A 4px pixel frame with the corners knocked out, plus a stepped shadow. */
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset 0 calc(var(--px) * -1) 0 var(--snow-shade),
+    var(--px) calc(var(--px) * 2) 0 rgb(0 0 0 / 0.45),
+    calc(var(--px) * 2) var(--px) 0 rgb(0 0 0 / 0.45);
+}
+
+/* Snow resting on the top edge of each window. */
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--px) * -2);
+  height: calc(var(--px) * 2);
+  background:
+    linear-gradient(var(--snow), var(--snow)) 0 100% / 100% var(--px) no-repeat,
+    repeating-linear-gradient(
+      to right,
+      var(--snow) 0 24px,
+      transparent 24px 36px,
+      var(--snow) 36px 52px,
+      transparent 52px 72px
+    ) 0 0 / 100% var(--px) no-repeat;
+}
+
+/* ---------- Form controls ---------- */
+
+label {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  font: 700 0.75rem/1.3 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+select,
+input,
+textarea {
+  width: calc(100% - var(--px) * 2);
+  margin: 0 var(--px);
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 1.05rem/1.45 var(--body);
+  caret-color: var(--berry);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset var(--px) var(--px) 0 var(--snow-shade);
+}
+
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background: #fff url("./assets/select-arrow.svg") right 0.85rem center / 21px 12px no-repeat;
+  cursor: pointer;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+::placeholder {
+  color: #6f7aa3;
+  opacity: 1;
+}
+
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--pine),
+    0 var(--px) 0 var(--pine),
+    calc(var(--px) * -1) 0 0 var(--pine),
+    var(--px) 0 0 var(--pine),
+    0 0 0 calc(var(--px) * 2) var(--gold);
+}
+
+/* ---------- Buttons: chunky 8-bit keys ---------- */
+
+button {
+  margin: 1.25rem var(--px) var(--px);
+  padding: 0.7rem 1.2rem 0.8rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--pine);
+  color: #fff;
+  font: 700 0.85rem/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset 0 var(--px) 0 var(--pine-hi),
+    inset 0 calc(var(--px) * -1.5) 0 var(--pine-lo);
+  transition: transform 60ms steps(1);
+}
+
+button:hover:not(:disabled) {
+  background: var(--pine-hi);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset 0 var(--px) 0 #6fd393,
+    inset 0 calc(var(--px) * -1.5) 0 var(--pine);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(var(--px));
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset 0 var(--px) 0 var(--pine-lo);
+}
+
+button:focus-visible {
+  outline: var(--px) dashed var(--gold);
+  outline-offset: calc(var(--px) * 2);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button.danger {
+  background: var(--berry);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset 0 var(--px) 0 var(--berry-hi),
+    inset 0 calc(var(--px) * -1.5) 0 var(--berry-lo);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--berry-hi);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--line),
+    0 var(--px) 0 var(--line),
+    calc(var(--px) * -1) 0 0 var(--line),
+    var(--px) 0 0 var(--line),
+    inset 0 var(--px) 0 #ff8f9a,
+    inset 0 calc(var(--px) * -1.5) 0 var(--berry);
+}
+
+button.plain,
+button.plain:hover:not(:disabled),
+button.plain:active:not(:disabled) {
+  margin-left: 0;
+  padding: 0.4rem 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: var(--snow-shade);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+button.plain:hover:not(:disabled) {
+  color: var(--gold);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Content ---------- */
+
+/* The giftee's wishlist, as typed. pre keeps their line breaks without
+   letting their text become markup. */
+pre {
+  margin: 0 var(--px);
+  padding: 0.9rem 1rem;
+  background: #e6ecfb;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 400 1.05rem/1.5 var(--body);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--snow-shade),
+    0 var(--px) 0 var(--snow-shade),
+    calc(var(--px) * -1) 0 0 var(--snow-shade),
+    var(--px) 0 0 var(--snow-shade);
+}
+
+#giftee {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+
+code {
+  font: 0.95em ui-monospace, monospace;
+  color: var(--gold);
+}
+
+.muted {
+  color: var(--snow-shade);
+  font-size: 0.95rem;
+}
+
+.card .muted {
+  color: var(--muted);
+}
+
+#greeting {
+  margin: -1rem 0 1.5rem;
+}
+
+.status {
+  margin-top: 1rem;
+  color: var(--pine);
+  font: 700 0.75rem/1.3 var(--display);
+  text-transform: uppercase;
+}
+
+.status.bad,
+.error {
+  color: var(--berry);
+}
+
+/* Errors that sit on the night sky rather than a card. */
+main > .error {
+  color: var(--berry-hi);
+}
+
+.error {
+  font: 700 0.95rem/1.4 var(--body);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  body {
+    padding-top: 2rem;
+    font-size: 17px;
+  }
+
+  .card {
+    padding: 1.25rem 1.1rem;
+  }
+}
+
+/* Anonymous gift suggestions: one box each, so two ideas never read as one
+   paragraph. No author line and no date, because the page is not given
+   either. */
+.suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions li {
+  margin-left: var(--px);
+  margin-right: var(--px);
+  padding: 0.75rem 1rem;
+  background: #e6ecfb;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 var(--snow-shade),
+    0 var(--px) 0 var(--snow-shade),
+    calc(var(--px) * -1) 0 0 var(--snow-shade),
+    var(--px) 0 0 var(--snow-shade);
+  margin-bottom: calc(var(--px) * 3);
+  color: var(--ink);
+}
+
+.suggestions li:last-child {
+  margin-bottom: 0;
+}
+
+.suggestions p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.suggestions a {
+  display: inline-block;
+  margin-top: 0.4rem;
+  color: var(--pine);
+  font-size: 0.9em;
+  font-weight: 700;
+  word-break: break-all;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}

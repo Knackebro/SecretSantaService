@@ -7,7 +7,9 @@
   <!-- Relative paths only. The site is served from a sub-path
        (knackebro.github.io/SecretSantaService/), so "/styles.css" would
        resolve to the domain root and 404. -->
-  <link rel="stylesheet" href="./styles.css">
+  <!-- One of the themes under themes/ is picked at random per load. -->
+  <script src="./themes/themes.js"></script>
+  <noscript><link rel="stylesheet" href="./themes/silent-night/theme.css"></noscript>
 </head>
 <body>
 <main>
